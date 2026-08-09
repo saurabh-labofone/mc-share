@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mostly Curious — The Design Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#fbfbfb; --ink:#1a1a1a; --ink-dim:#55544f; --ink-faint:#8b897f;
+    --orange:#d66e3c; --orange-deep:#b5541f;
+    --amber:#e6c25a; --amber-deep:#a8862a;
+    --red:#d6564a; --blue:#4a5fd0; --night:#17171c; --night-2:#1f1f26;
+    --line:#d9d7d1; --good:#7fd08a; --hl:#ecc94e;
+    --bc:'Barlow Condensed',Impact,sans-serif;
+    --sg:'Space Grotesk',Arial,sans-serif;
+    --vt:'VT323','Courier New',monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sg);color:var(--ink);background:var(--paper);line-height:1.55;font-size:16px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(ellipse 120% 80% at 50% -10%, rgba(214,110,60,.05), transparent 60%),
+               radial-gradient(circle at 20% 90%, rgba(230,194,90,.045), transparent 55%);}
+  ::selection{background:var(--orange);color:#fff}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 40px;position:relative;z-index:1}
+  @media(max-width:640px){.wrap{padding:0 20px}}
+
+  .mast{padding:56px 0 26px}
+  .kick{font-family:var(--vt);font-size:19px;letter-spacing:.08em;color:var(--orange);text-transform:uppercase}
+  .kick a{color:var(--ink-faint);text-decoration:none}
+  .kick a:hover{color:var(--ink)}
+  .mast h1{font-family:var(--bc);font-weight:700;text-transform:uppercase;font-size:clamp(52px,9vw,110px);line-height:.92;margin-top:10px;max-width:14ch}
+  .mast h1 .o{color:var(--orange)}
+  .mast .dek{margin-top:20px;font-size:18px;color:var(--ink-dim);max-width:56ch}
+  .mast .ver{margin-top:14px;font-family:var(--vt);font-size:17px;color:var(--ink-faint)}
+  .cover{margin-top:26px;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .cover img{display:block;width:100%}
+
+  .tv{margin-top:26px;background:radial-gradient(ellipse 120% 100% at 50% 40%, var(--night-2) 0%, #0b0b0e 80%);border-radius:14px;padding:32px 34px;color:#e6e6ee;position:relative;overflow:hidden}
+  .tv::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.22) 2px 3px)}
+  .tv .ch{font-family:var(--vt);font-size:20px;color:var(--amber);letter-spacing:.1em}
+  .tv p.big{font-family:var(--bc);font-weight:600;text-transform:uppercase;font-size:clamp(26px,4vw,42px);line-height:1.04;max-width:26ch;margin-top:10px}
+  .tv p.big .y{background:linear-gradient(transparent 12%, var(--hl) 12% 88%, transparent 88%);color:var(--ink);padding:0 .08em}
+  .tv .why{margin-top:14px;font-size:15.5px;color:#b9b9c4;max-width:64ch;position:relative;z-index:1}
+
+  .toc{position:sticky;top:0;z-index:40;background:rgba(251,251,251,.93);backdrop-filter:blur(8px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .toc .wrap{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+  .toc a{font-family:var(--vt);font-size:17px;text-decoration:none;color:var(--ink-dim);border:1px solid var(--line);border-radius:6px;padding:4px 12px;transition:all .16s;text-transform:uppercase;letter-spacing:.05em}
+  .toc a b{color:var(--orange);font-weight:400;margin-right:6px}
+  .toc a:hover{border-color:var(--orange);color:var(--ink)}
+
+  section{border-top:1px solid var(--line);padding:52px 0}
+  section:first-of-type{border-top:0}
+  .band{font-family:var(--vt);font-size:20px;color:var(--orange);letter-spacing:.08em;text-transform:uppercase}
+  h2{font-family:var(--bc);font-weight:700;text-transform:uppercase;font-size:clamp(34px,5vw,56px);line-height:.96;margin-top:6px;max-width:22ch}
+  .lede{margin-top:12px;font-size:17px;color:var(--ink-dim);max-width:58ch}
+  h3{font-family:var(--bc);font-weight:700;text-transform:uppercase;font-size:26px;margin:34px 0 6px}
+
+  /* color swatches */
+  .swatches{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+  .sw{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .sw .chip{height:78px}
+  .sw .meta{padding:12px 14px 14px}
+  .sw .nm{font-family:var(--bc);font-weight:700;text-transform:uppercase;font-size:19px}
+  .sw .hex{font-family:var(--vt);font-size:17px;color:var(--ink-dim);margin-top:2px}
+  .sw .use{font-size:12.5px;color:var(--ink-faint);margin-top:4px;line-height:1.4}
+
+  /* worlds */
+  .worlds{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .world{border-radius:12px;padding:22px 20px;min-height:130px;position:relative;overflow:hidden;border:1px solid var(--line)}
+  .world .wt{font-family:var(--vt);font-size:17px;letter-spacing:.08em;text-transform:uppercase}
+  .world .wn{font-family:var(--bc);font-weight:700;text-transform:uppercase;font-size:26px;line-height:1;margin-top:6px}
+  .world .ww{font-size:13px;margin-top:6px;opacity:.8}
+
+  /* font cards */
+  .fonts{margin-top:26px;display:grid;gap:16px}
+  .fcard{border:1px solid var(--line);border-radius:12px;background:#fff;padding:24px 26px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+  @media(max-width:760px){.fcard{grid-template-columns:1fr}}
+  .fcard .sample{line-height:1.05}
+  .fcard .fmeta{text-align:right}
+  @media(max-width:760px){.fcard .fmeta{text-align:left}}
+  .fcard .fname{font-family:var(--vt);font-size:18px;color:var(--orange);text-transform:uppercase}
+  .fcard .frole{font-size:13px;color:var(--ink-dim);max-width:26ch;margin-top:4px}
+  .fcard .dl{margin-top:8px}
+
+  /* buttons */
+  .btn{display:inline-block;font-family:var(--vt);font-size:17px;letter-spacing:.06em;text-transform:uppercase;color:#fff;background:var(--orange);border:none;border-radius:6px;padding:7px 14px;text-decoration:none;cursor:pointer;transition:background .15s}
+  .btn:hover{background:var(--orange-deep)}
+  .btn.ghost{background:transparent;color:var(--orange);border:1px solid var(--orange)}
+  .btn.ghost:hover{color:#fff;background:var(--orange)}
+
+  /* layer stack demo */
+  .stack{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .layer{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .layer .demo{aspect-ratio:16/9;position:relative;background:#2a2a31 url('assets/20-tv-cover.jpg') center/cover}
+  .layer .demo.l-scan::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.35) 2px 3px)}
+  .layer .demo.l-vig::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.72) 100%)}
+  .layer .demo.l-grain::after{content:"";position:absolute;inset:0;opacity:.35;mix-blend-mode:overlay;background-image:url('kit/grain-tile-512.png');background-size:256px}
+  .layer .demo.l-glow::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 45%, rgba(230,194,90,.28), transparent 70%);mix-blend-mode:screen}
+  .layer .lmeta{padding:12px 15px}
+  .layer .ln{font-family:var(--bc);font-weight:700;text-transform:uppercase;font-size:19px}
+  .layer .lw{font-size:12.5px;color:var(--ink-dim);margin-top:3px;line-height:1.45}
+  .layer .lw b{color:var(--ink)}
+
+  /* downloads */
+  .dl-grid{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  .dlc{border:1px solid var(--line);border-radius:10px;background:#fff;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+  .dlc .dn{font-weight:600;font-size:14.5px}
+  .dlc .dw{font-size:12.5px;color:var(--ink-faint)}
+  .dlc .btn{align-self:flex-start}
+
+  /* overlay templates on a dark demo strip */
+  .demo169{margin-top:22px;aspect-ratio:16/9;border-radius:12px;position:relative;overflow:hidden;background:radial-gradient(ellipse 120% 100% at 50% 40%, var(--night-2) 0%, #0b0b0e 80%)}
+  .demo169::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.07) 2px 3px)}
+  .demo169 .cap{position:absolute;z-index:2;top:12px;right:14px;font-family:var(--vt);font-size:15px;color:#6f6f7a;text-transform:uppercase;letter-spacing:.06em}
+
+  .chip-ch{position:absolute;z-index:2;top:20px;left:22px;font-family:var(--vt);font-size:19px;letter-spacing:.08em;color:var(--amber);background:rgba(12,12,16,.82);border:1px solid rgba(230,194,90,.32);border-radius:5px;padding:4px 11px;text-transform:uppercase}
+  .lower3{position:absolute;left:22px;bottom:22px;z-index:2}
+  .lower3 .l3n{font-family:var(--bc);font-weight:700;text-transform:uppercase;font-size:34px;color:#fff;line-height:1}
+  .lower3 .l3r{font-family:var(--vt);font-size:17px;color:var(--amber);letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
+  .lower3::before{content:"";display:block;width:44px;height:3px;background:var(--orange);margin-bottom:8px}
+  .readout{position:absolute;z-index:2;right:22px;bottom:22px;font-family:var(--vt);font-size:19px;color:var(--amber);background:rgba(12,12,16,.82);border:1px solid rgba(230,194,90,.32);border-radius:5px;padding:5px 11px;letter-spacing:.06em}
+  .srccard{position:absolute;z-index:2;left:22px;bottom:22px;background:#fff;border-radius:8px;padding:12px 16px;max-width:340px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .srccard .s1{font-weight:600;font-size:14px;color:var(--ink)}
+  .srccard .s2{font-family:var(--vt);font-size:15px;color:var(--ink-faint);margin-top:1px}
+  .srccard .s3{font-size:12.5px;font-style:italic;color:var(--ink-dim);margin-top:5px;border-top:2px solid var(--hl);padding-top:5px}
+  .subline{position:absolute;z-index:2;left:50%;bottom:26px;transform:translateX(-50%);font-size:19px;font-weight:500;color:#fff;background:rgba(10,10,13,.6);border-radius:6px;padding:6px 14px;white-space:nowrap}
+
+  /* breakers */
+  .breaker{margin-top:22px;aspect-ratio:16/9;border-radius:12px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center}
+  .breaker .scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.2) 2px 3px)}
+  .breaker .inner{position:relative;z-index:2;padding:0 6%}
+  .breaker .bch{font-family:var(--vt);font-size:clamp(16px,2vw,22px);letter-spacing:.12em;text-transform:uppercase}
+  .breaker .btitle{font-family:var(--bc);font-weight:700;text-transform:uppercase;font-size:clamp(38px,6.6vw,84px);line-height:.94;margin-top:10px}
+  .breaker .bsub{font-family:var(--vt);font-size:clamp(14px,1.7vw,19px);margin-top:12px;letter-spacing:.06em;text-transform:uppercase}
+  .breaker.night{background:radial-gradient(ellipse 120% 100% at 50% 40%, var(--night-2) 0%, #0b0b0e 80%)}
+  .breaker.night .bch{color:var(--amber)}
+  .breaker.night .btitle{color:#f2f2f6}
+  .breaker.night .btitle em{font-style:normal;color:var(--amber)}
+  .breaker.night .bsub{color:#8f8f9c}
+  .breaker.night .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.5) 100%)}
+  .breaker.sun{background:linear-gradient(165deg,#d66e3c 0%,#bb5626 56%,#a5481e 100%)}
+  .breaker.sun .scan{background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.12) 2px 3px)}
+  .breaker.sun .bch{color:#ffe9d6}
+  .breaker.sun .btitle{color:#fff4ec}
+  .breaker.sun .bsub{color:#ffd9bd}
+  .breaker.paper{background:var(--paper);border:1px solid var(--line)}
+  .breaker.paper .scan{display:none}
+  .breaker.paper .bch{color:var(--orange)}
+  .breaker.paper .btitle{color:var(--ink)}
+  .breaker.paper .btitle em{font-style:normal;color:var(--orange)}
+  .breaker.paper .bsub{color:var(--ink-faint)}
+
+  /* motion table + do/dont */
+  .mgrid{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.mgrid{grid-template-columns:1fr}}
+  .mcard{border:1px solid var(--line);border-radius:12px;background:#fff;padding:18px 20px}
+  .mcard .mn{font-family:var(--bc);font-weight:700;text-transform:uppercase;font-size:22px}
+  .mcard .mv{font-family:var(--vt);font-size:16px;color:var(--orange);margin-top:2px;text-transform:uppercase;letter-spacing:.04em}
+  .mcard p{font-size:13.5px;color:var(--ink-dim);margin-top:6px}
+  .ddgrid{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:760px){.ddgrid{grid-template-columns:1fr}}
+  .dd{border-radius:12px;padding:18px 20px;border:1.5px solid}
+  .dd.do{border-color:var(--good);background:#f2faf3}
+  .dd.dont{border-color:var(--red);background:#fdf1ef}
+  .dd h4{font-family:var(--vt);font-size:19px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+  .dd.do h4{color:#3d7a48}.dd.dont h4{color:var(--red)}
+  .dd ul{list-style:none}
+  .dd li{font-size:14px;color:var(--ink-dim);padding:4px 0 4px 22px;position:relative}
+  .dd.do li::before{content:"✓";position:absolute;left:0;color:var(--good);font-weight:700}
+  .dd.dont li::before{content:"✕";position:absolute;left:0;color:var(--red);font-weight:700}
+  .dd li b{color:var(--ink)}
+
+  .note{margin-top:22px;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:8px;background:#fff;padding:14px 17px;max-width:74ch}
+  .note h4{font-family:var(--vt);font-size:17px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px;color:var(--amber-deep)}
+  .note p{font-size:14px;color:var(--ink-dim)}
+  .note b{color:var(--ink)}
+  .media{margin-top:22px;border-radius:12px;overflow:hidden;background:var(--night);position:relative}
+  .media video{display:block;width:100%}
+  .media .tag{position:absolute;top:10px;left:10px;font-family:var(--vt);font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);background:rgba(12,12,16,.82);border:1px solid rgba(230,194,90,.32);border-radius:5px;padding:3px 10px;z-index:2}
+
+  footer{border-top:1px solid var(--line);padding:36px 0 70px}
+  footer .box{border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:8px;background:#fff;padding:16px 19px;max-width:74ch}
+  footer h4{font-family:var(--vt);font-size:17px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;color:var(--orange)}
+  footer p{font-size:14px;color:var(--ink-dim)}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="mast"><div class="wrap">
+  <div class="kick">Mostly Curious · The Design Kit · <a href="index.html">← the proof tricks doc</a></div>
+  <h1>One look for <span class="o">everything</span></h1>
+  <p class="dek">The channel looks like an old TV telling you a secret. This page has every color, font, texture and template — from simple to advanced. If you make ANY asset — a chapter card, a text overlay, an animation — it comes from this kit.</p>
+  <div class="ver">2026-08-10 · v1 · files to download are in the KIT section</div>
+  <div class="cover"><img src="assets/20-tv-cover.jpg" alt="An old TV glowing amber in a dark room"></div>
+
+  <div class="tv">
+    <div class="ch">CH 00 · THE RULE</div>
+    <p class="big">If it doesn't look like <span class="y">the TV</span>, it doesn't ship.</p>
+    <p class="why">There are two looks, and they never mix up: <b>INSIDE the investigation</b> (the footage, documents, charts) = black &amp; white + yellow marker — see the proof tricks doc. <b>AROUND the investigation</b> (chapter cards, overlays, channel chips, transitions) = this TV look: warm paper, night screens, orange and amber, retro TV type.</p>
+  </div>
+</div></header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#colors"><b>CH 01</b>Colors</a>
+  <a href="#fonts"><b>CH 02</b>Fonts</a>
+  <a href="#texture"><b>CH 03</b>TV texture</a>
+  <a href="#overlays"><b>CH 04</b>Text overlays</a>
+  <a href="#breakers"><b>CH 05</b>Chapter cards</a>
+  <a href="#motion"><b>CH 06</b>Motion</a>
+  <a href="#rules"><b>CH 07</b>Do / Don't</a>
+  <a href="#kit"><b>KIT</b>Downloads</a>
+</div></nav>
+
+<!-- CH 01 COLORS -->
+<section id="colors"><div class="wrap">
+  <div class="band">CH 01</div>
+  <h2>The colors</h2>
+  <p class="lede">Every color has a job. If a color has no job on screen, don't use it.</p>
+  <div class="swatches">
+    <div class="sw"><div class="chip" style="background:#fbfbfb;border-bottom:1px solid #eee"></div><div class="meta"><div class="nm">Paper</div><div class="hex">#FBFBFB</div><div class="use">The light background. Docs, quiet cards.</div></div></div>
+    <div class="sw"><div class="chip" style="background:#1a1a1a"></div><div class="meta"><div class="nm">Ink</div><div class="hex">#1A1A1A</div><div class="use">Text on paper. Never pure #000 for text.</div></div></div>
+    <div class="sw"><div class="chip" style="background:#17171c"></div><div class="meta"><div class="nm">Night</div><div class="hex">#17171C → #1F1F26</div><div class="use">The dark screen background. Breakers, overlays.</div></div></div>
+    <div class="sw"><div class="chip" style="background:#d66e3c"></div><div class="meta"><div class="nm">Orange</div><div class="hex">#D66E3C · deep #B5541F</div><div class="use">THE main accent. Titles' key word, buttons, rules. Lives on paper.</div></div></div>
+    <div class="sw"><div class="chip" style="background:#e6c25a"></div><div class="meta"><div class="nm">Amber</div><div class="hex">#E6C25A · deep #A8862A</div><div class="use">The TV glow. Labels and chips on dark. Never on paper.</div></div></div>
+    <div class="sw"><div class="chip" style="background:#d6564a"></div><div class="meta"><div class="nm">Red</div><div class="hex">#D6564A</div><div class="use">Wrong · stop · warning. Rare.</div></div></div>
+    <div class="sw"><div class="chip" style="background:#7fd08a"></div><div class="meta"><div class="nm">Green</div><div class="hex">#7FD08A</div><div class="use">Live · good · yes. Rare.</div></div></div>
+    <div class="sw"><div class="chip" style="background:#4a5fd0"></div><div class="meta"><div class="nm">Blue</div><div class="hex">#4A5FD0</div><div class="use">Cool accent. Very rare. Ask first.</div></div></div>
+    <div class="sw"><div class="chip" style="background:#ecc94e"></div><div class="meta"><div class="nm">Marker Yellow</div><div class="hex">#ECC94E</div><div class="use">ONLY inside evidence shots — the highlight. Not a UI color.</div></div></div>
+    <div class="sw"><div class="chip" style="background:#d9d7d1"></div><div class="meta"><div class="nm">Line Gray</div><div class="hex">#D9D7D1</div><div class="use">Borders on paper. Text grays: #55544F, #8B897F.</div></div></div>
+  </div>
+
+  <h3>The three worlds</h3>
+  <p class="lede">A "world" is a full-screen background mood. Pick one per scene or card.</p>
+  <div class="worlds">
+    <div class="world" style="background:radial-gradient(ellipse 120% 100% at 50% 40%, #1f1f26 0%, #0b0b0e 80%);color:#e6e6ee"><div class="wt" style="color:#e6c25a">world 1 · default</div><div class="wn">Night</div><div class="ww">The dark TV screen. Breakers, heavy moments, overlays.</div></div>
+    <div class="world" style="background:#fbfbfb;color:#1a1a1a"><div class="wt" style="color:#d66e3c">world 2 · calm</div><div class="wn">Paper</div><div class="ww">Light and quiet. Science parts, documents, breathing room.</div></div>
+    <div class="world" style="background:linear-gradient(165deg,#d66e3c 0%,#bb5626 56%,#a5481e 100%);color:#fff4ec"><div class="wt" style="color:#ffe9d6">world 3 · loud</div><div class="wn">Sun</div><div class="ww">Full orange. The big turn, the verdict, energy. Use rarely.</div></div>
+  </div>
+</div></section>
+
+<!-- CH 02 FONTS -->
+<section id="fonts"><div class="wrap">
+  <div class="band">CH 02</div>
+  <h2>The fonts</h2>
+  <p class="lede">Three fonts. All free on Google Fonts. Never use a fourth.</p>
+  <div class="fonts">
+    <div class="fcard">
+      <div class="sample" style="font-family:'Barlow Condensed';font-weight:700;text-transform:uppercase;font-size:clamp(40px,6vw,64px)">The big titles</div>
+      <div class="fmeta"><div class="fname">Barlow Condensed</div><div class="frole">Weights 600–700. ALWAYS UPPERCASE. Tight lines (0.92–1.0). Titles, chapter cards, lower-third names.</div><div class="dl"><a class="btn ghost" href="https://fonts.google.com/specimen/Barlow+Condensed" target="_blank">Get font ↗</a></div></div>
+    </div>
+    <div class="fcard">
+      <div class="sample" style="font-size:clamp(20px,2.6vw,26px)">Body text, captions, and anything long enough to actually read.</div>
+      <div class="fmeta"><div class="fname">Space Grotesk</div><div class="frole">Weights 400–700. Sentence case. Subtitles, captions, paragraphs, quotes.</div><div class="dl"><a class="btn ghost" href="https://fonts.google.com/specimen/Space+Grotesk" target="_blank">Get font ↗</a></div></div>
+    </div>
+    <div class="fcard">
+      <div class="sample" style="font-family:'VT323';font-size:clamp(26px,3.4vw,34px);color:var(--amber-deep)">CH 04 · DAY 14 · $980 · REC</div>
+      <div class="fmeta"><div class="fname">VT323</div><div class="frole">The retro TV font. Channel numbers, chips, timestamps, counters, small labels. It runs small — size it UP. Never for long text.</div><div class="dl"><a class="btn ghost" href="https://fonts.google.com/specimen/VT323" target="_blank">Get font ↗</a></div></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- CH 03 TEXTURE -->
+<section id="texture"><div class="wrap">
+  <div class="band">CH 03</div>
+  <h2>The TV texture stack</h2>
+  <p class="lede">This is what makes anything feel like "our TV." Four layers, stacked on top of any footage or card, in this order. All four files are in the KIT below.</p>
+  <div class="stack">
+    <div class="layer"><div class="demo"></div><div class="lmeta"><div class="ln">0 · The picture</div><div class="lw">Any footage or card, as it is.</div></div></div>
+    <div class="layer"><div class="demo l-scan"></div><div class="lmeta"><div class="ln">1 · Scanlines</div><div class="lw">File: <b>scanlines-1080.png</b> · blend <b>Normal</b> · opacity <b>60–90%</b>. The thin TV lines.</div></div></div>
+    <div class="layer"><div class="demo l-grain"></div><div class="lmeta"><div class="ln">2 · Grain</div><div class="lw">File: <b>grain-tile-512.png</b> (tile it) · blend <b>Overlay</b> or <b>Soft Light</b> · opacity <b>20–40%</b>.</div></div></div>
+    <div class="layer"><div class="demo l-vig"></div><div class="lmeta"><div class="ln">3 · Vignette</div><div class="lw">File: <b>vignette-1080.png</b> · blend <b>Normal</b> · opacity <b>60–100%</b>. Darkens the corners.</div></div></div>
+    <div class="layer"><div class="demo l-glow"></div><div class="lmeta"><div class="ln">4 · Amber glow</div><div class="lw">A soft amber (#E6C25A) radial light · blend <b>Screen</b> · opacity <b>20–35%</b>. Only on night scenes.</div></div></div>
+  </div>
+  <div class="note"><h4>How strong?</h4><p>Subtle. If someone says "nice scanlines," it's too much. The texture should be felt, not seen. On paper-world scenes use only grain, very low.</p></div>
+</div></section>
+
+<!-- CH 04 OVERLAYS -->
+<section id="overlays"><div class="wrap">
+  <div class="band">CH 04</div>
+  <h2>Text overlays</h2>
+  <p class="lede">The five overlay templates. Copy these exactly — same fonts, same colors, same corners.</p>
+
+  <h3>1 · The channel chip</h3>
+  <div class="demo169"><span class="cap">top-left · VT323 · amber on dark chip</span><span class="chip-ch">CH 04 · THE BREAK</span></div>
+
+  <h3>2 · The lower third (people)</h3>
+  <div class="demo169"><span class="cap">bottom-left · orange bar + name + role</span>
+    <div class="lower3"><div class="l3n">Dr. Sara Lazar</div><div class="l3r">Harvard · studies meditating brains</div></div>
+  </div>
+
+  <h3>3 · The readout (numbers)</h3>
+  <div class="demo169"><span class="cap">bottom-right · VT323 amber chip</span><span class="readout">DAY 14 · SPENT $980</span></div>
+
+  <h3>4 · The source card (facts)</h3>
+  <div class="demo169"><span class="cap">bottom-left · white card · yellow line on top of the quote</span>
+    <div class="srccard"><div class="s1">Lazar et al. — Harvard Medical School</div><div class="s2">NeuroReport, 2005</div><div class="s3">"Meditation experience is associated with increased cortical thickness"</div></div>
+  </div>
+
+  <h3>5 · The caption</h3>
+  <div class="demo169"><span class="cap">bottom-center · Space Grotesk 500 on soft dark box</span><span class="subline">I paid the fee. All of it.</span></div>
+</div></section>
+
+<!-- CH 05 BREAKERS -->
+<section id="breakers"><div class="wrap">
+  <div class="band">CH 05</div>
+  <h2>Chapter cards</h2>
+  <p class="lede">Full-screen cards between chapters. Three templates — pick by mood. PNG versions are in the KIT. Hold 1.5–2.5 seconds.</p>
+
+  <h3>Night — the default</h3>
+  <div class="breaker night"><div class="vig"></div><div class="scan"></div><div class="inner">
+    <div class="bch">CH 03 · 08:12</div>
+    <div class="btitle">The money <em>trail</em></div>
+    <div class="bsub">Where does $980 actually go?</div>
+  </div></div>
+
+  <h3>Sun — the loud one (big turns only)</h3>
+  <div class="breaker sun"><div class="scan"></div><div class="inner">
+    <div class="bch">CH 04 · THE TURN</div>
+    <div class="btitle">I was wrong</div>
+    <div class="bsub">And the truth is stranger</div>
+  </div></div>
+
+  <h3>Paper — the quiet one (science, calm)</h3>
+  <div class="breaker paper"><div class="scan"></div><div class="inner">
+    <div class="bch">CH 05 · THE LAB</div>
+    <div class="btitle">What the <em>brain</em> shows</div>
+    <div class="bsub">Three studies. One answer.</div>
+  </div></div>
+</div></section>
+
+<!-- CH 06 MOTION -->
+<section id="motion"><div class="wrap">
+  <div class="band">CH 06</div>
+  <h2>Motion rules</h2>
+  <p class="lede">One law: motion only reveals something or reacts to something. It never loops and never decorates.</p>
+  <div class="media"><span class="tag">mood · the tv turns on · seedance 2.0</span><video controls preload="metadata" poster="assets/20-tv-cover.jpg" src="assets/vid-20-tv-on.mp4"></video></div>
+  <div class="mgrid">
+    <div class="mcard"><div class="mn">The channel flick</div><div class="mv">2–4 frames of static between scenes</div><p>Our main transition. Drop <b>tv-static-2s-720.mp4</b> (blend: Screen or Normal) for 2–4 frames on the cut. With a short "tshk" static sound.</p></div>
+    <div class="mcard"><div class="mn">The power-on</div><div class="mv">white line → opens to full picture</div><p>For the video's opening only. A thin white horizontal line appears, expands vertically to reveal the picture. ~400ms.</p></div>
+    <div class="mcard"><div class="mn">The power-off</div><div class="mv">picture collapses to a line, then a dot</div><p>For endings. Picture squashes to a bright line (~200ms), line shrinks to a dot, dot fades. Then black.</p></div>
+    <div class="mcard"><div class="mn">Text reveals</div><div class="mv">type on · slide 2–4px · 300–600ms</div><p>Text slides in slightly or types on. Ease: cubic-bezier(.65,0,.35,1). Playful snap (dial moves): cubic-bezier(.34,1.56,.64,1). Then it STOPS moving.</p></div>
+  </div>
+  <div class="note"><h4>Speed feeling</h4><p>Cuts are hard and fast, like a reel edit. Effects are short: micro 120–180ms, reveals 300–600ms. Nothing floats, nothing drifts forever, nothing pulses in a loop.</p></div>
+</div></section>
+
+<!-- CH 07 DO/DONT -->
+<section id="rules"><div class="wrap">
+  <div class="band">CH 07</div>
+  <h2>Do / Don't</h2>
+  <div class="ddgrid">
+    <div class="dd do"><h4>Do</h4><ul>
+      <li><b>One accent per screen.</b> Orange OR amber, not both fighting.</li>
+      <li><b>Amber on dark, orange on paper.</b> That's their homes.</li>
+      <li><b>Titles in Barlow Condensed, UPPERCASE,</b> one word in accent color.</li>
+      <li><b>VT323 for every number</b> — channels, days, money, timestamps.</li>
+      <li><b>Texture on everything dark</b> — scanlines + grain + vignette, subtle.</li>
+      <li><b>Hard cuts.</b> Static flick between scenes.</li>
+      <li><b>Inside evidence shots:</b> B&amp;W + yellow marker only (see the other doc).</li>
+    </ul></div>
+    <div class="dd dont"><h4>Don't</h4><ul>
+      <li><b>No other fonts.</b> Ever. Not even for one word.</li>
+      <li><b>No neon glow, no gradients</b> (only the Sun world gradient is allowed).</li>
+      <li><b>No amber text on paper</b> — it disappears. Use orange.</li>
+      <li><b>No slow floating text</b> or looping animations.</li>
+      <li><b>No 3D globes, no stock "tech" graphics.</b></li>
+      <li><b>No marker yellow in the UI</b> — it belongs to evidence only.</li>
+      <li><b>No heavy texture.</b> If you can count the scanlines, dial it down.</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<!-- KIT -->
+<section id="kit"><div class="wrap">
+  <div class="band">KIT</div>
+  <h2>Downloads</h2>
+  <p class="lede">The files you can't find as stock — made for this channel. Drop them straight into Premiere / After Effects / Resolve.</p>
+  <div class="dl-grid">
+    <div class="dlc"><div class="dn">Scanlines overlay</div><div class="dw">1920×1080 transparent PNG · blend Normal · 60–90%</div><a class="btn" href="kit/scanlines-1080.png" download>Download ↓</a></div>
+    <div class="dlc"><div class="dn">Film grain tile</div><div class="dw">512×512 PNG, tile it · blend Overlay · 20–40%</div><a class="btn" href="kit/grain-tile-512.png" download>Download ↓</a></div>
+    <div class="dlc"><div class="dn">Vignette overlay</div><div class="dw">1920×1080 transparent PNG · blend Normal · 60–100%</div><a class="btn" href="kit/vignette-1080.png" download>Download ↓</a></div>
+    <div class="dlc"><div class="dn">TV static clip</div><div class="dw">2s · 720p · for the channel-flick cut (use 2–4 frames)</div><a class="btn" href="kit/tv-static-2s-720.mp4" download>Download ↓</a></div>
+    <div class="dlc"><div class="dn">Night chapter card</div><div class="dw">1920×1080 PNG template render</div><a class="btn" href="kit/breaker-night-1080.png" download>Download ↓</a></div>
+    <div class="dlc"><div class="dn">Sun chapter card</div><div class="dw">1920×1080 PNG template render</div><a class="btn" href="kit/breaker-sun-1080.png" download>Download ↓</a></div>
+    <div class="dlc"><div class="dn">Paper chapter card</div><div class="dw">1920×1080 PNG template render</div><a class="btn" href="kit/breaker-paper-1080.png" download>Download ↓</a></div>
+    <div class="dlc"><div class="dn">The three fonts</div><div class="dw">Free on Google Fonts</div><div><a class="btn ghost" href="https://fonts.google.com/share?selection.family=Barlow+Condensed:wght@500;600;700|Space+Grotesk:wght@400;500;600;700|VT323" target="_blank">Get all three ↗</a></div></div>
+  </div>
+  <div class="note"><h4>Need something that's not here?</h4><p>A special overlay, a texture, a mood image, an animated test — we can generate it. Ask Saurabh; the recipe is saved.</p></div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="box">
+    <h4>Where this look comes from</h4>
+    <p>This is the design of mostlycurious.com — the site behaves like an old TV with channels, a dial, and static between them. The video packaging and the site must feel like one thing. When in doubt, ask: "would this old TV do that?" If no, don't.</p>
+  </div>
+</div></footer>
+
+</body>
+</html>

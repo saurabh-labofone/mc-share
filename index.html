@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mostly Curious — How We Prove It</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#fbfbfb; --ink:#1a1a1a; --ink-dim:#55544f; --ink-faint:#8b897f;
+    --orange:#d66e3c; --orange-deep:#b5541f;
+    --amber:#e6c25a; --amber-deep:#a8862a;
+    --red:#d6564a; --night:#17171c; --night-2:#1f1f26;
+    --line:#d9d7d1; --good:#7fd08a;
+    --hl:#ecc94e;
+    --bc:'Barlow Condensed',Impact,sans-serif;
+    --sg:'Space Grotesk',Arial,sans-serif;
+    --vt:'VT323','Courier New',monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sg);color:var(--ink);background:var(--paper);line-height:1.55;font-size:16px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(ellipse 120% 80% at 50% -10%, rgba(214,110,60,.05), transparent 60%),
+               radial-gradient(circle at 20% 90%, rgba(230,194,90,.045), transparent 55%);}
+  ::selection{background:var(--orange);color:#fff}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 40px;position:relative;z-index:1}
+  @media(max-width:640px){.wrap{padding:0 20px}}
+
+  /* masthead */
+  .mast{padding:60px 0 30px}
+  .kick{font-family:var(--vt);font-size:19px;letter-spacing:.08em;color:var(--orange);text-transform:uppercase}
+  .mast h1{font-family:var(--bc);font-weight:700;text-transform:uppercase;font-size:clamp(52px,9vw,110px);line-height:.92;letter-spacing:.01em;margin-top:10px;max-width:14ch}
+  .mast h1 .o{color:var(--orange)}
+  .mast .dek{margin-top:20px;font-size:18px;color:var(--ink-dim);max-width:56ch}
+  .mast .ver{margin-top:16px;font-family:var(--vt);font-size:17px;color:var(--ink-faint)}
+
+  /* the one rule — a TV screen */
+  .tv{margin-top:30px;background:radial-gradient(ellipse 120% 100% at 50% 40%, var(--night-2) 0%, #0b0b0e 80%);border-radius:14px;padding:34px 36px;color:#e6e6ee;position:relative;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .tv::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.22) 2px 3px)}
+  .tv .ch{font-family:var(--vt);font-size:20px;color:var(--amber);letter-spacing:.1em}
+  .tv p.big{font-family:var(--bc);font-weight:600;text-transform:uppercase;font-size:clamp(28px,4.4vw,44px);line-height:1.04;max-width:24ch;margin-top:10px}
+  .tv p.big .y{background:linear-gradient(transparent 12%, var(--hl) 12% 88%, transparent 88%);color:var(--ink);padding:0 .08em}
+  .tv .why{margin-top:16px;font-size:15.5px;color:#b9b9c4;max-width:62ch;position:relative;z-index:1}
+
+  /* guide toc */
+  .toc{position:sticky;top:0;z-index:40;background:rgba(251,251,251,.93);backdrop-filter:blur(8px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .toc .wrap{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+  .toc a{font-family:var(--vt);font-size:17px;letter-spacing:.05em;text-decoration:none;color:var(--ink-dim);border:1px solid var(--line);border-radius:6px;padding:4px 12px;transition:all .16s;text-transform:uppercase}
+  .toc a b{color:var(--orange);font-weight:400;margin-right:6px}
+  .toc a:hover{border-color:var(--orange);color:var(--ink)}
+
+  section{border-top:1px solid var(--line);padding:52px 0}
+  section:first-of-type{border-top:0}
+  .band{font-family:var(--vt);font-size:20px;color:var(--orange);letter-spacing:.08em;text-transform:uppercase}
+  h2{font-family:var(--bc);font-weight:700;text-transform:uppercase;font-size:clamp(34px,5vw,56px);line-height:.96;margin-top:6px;max-width:22ch}
+  .lede{margin-top:12px;font-size:17px;color:var(--ink-dim);max-width:58ch}
+
+  /* device = a channel */
+  .device{border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:28px;overflow:hidden}
+  .device .head{padding:20px 24px 0;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .device .chn{font-family:var(--vt);font-size:20px;color:var(--orange);letter-spacing:.06em;white-space:nowrap}
+  .device .name{font-family:var(--bc);font-weight:700;text-transform:uppercase;font-size:30px;line-height:1;letter-spacing:.01em}
+  .device .fires{font-family:var(--vt);font-size:16px;color:var(--ink-dim);background:#f3f1ec;border:1px solid var(--line);border-radius:6px;padding:3px 10px;text-transform:uppercase;letter-spacing:.05em}
+  .device .what{padding:10px 24px 0;font-size:15.5px;color:var(--ink-dim);max-width:72ch}
+  .device .media{margin:18px 24px 0;border-radius:10px;overflow:hidden;background:var(--night);position:relative}
+  .device .media img,.device .media video{display:block;width:100%;height:auto}
+  .device .media .tag{position:absolute;top:10px;left:10px;font-family:var(--vt);font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);background:rgba(12,12,16,.82);border:1px solid rgba(230,194,90,.32);border-radius:5px;padding:3px 10px;pointer-events:none}
+  .device .body{padding:18px 24px 24px}
+
+  /* the words */
+  .script{border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:8px;background:var(--paper);padding:14px 18px;max-width:76ch}
+  .script .slab{font-family:var(--vt);font-size:16px;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin-bottom:3px}
+  .script .vo{font-size:16.5px;line-height:1.5;font-weight:500}
+  .script .os{margin-top:10px;font-size:13.5px;color:var(--ink-dim)}
+  .script .os b{color:var(--ink)}
+
+  /* editor note */
+  .bubble{margin:14px 0 0;background:#fff;border:1.5px solid var(--line);border-left:4px solid var(--amber);border-radius:8px;padding:11px 15px;font-size:14px;max-width:72ch;color:var(--ink-dim)}
+  .bubble.cut{border-left-color:var(--red)}
+  .bubble .bh{font-family:var(--vt);font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:2px}
+
+  /* honesty cards */
+  .bgrid{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.bgrid{grid-template-columns:1fr}}
+  .bcard{border:1px solid var(--line);border-radius:12px;background:#fff;padding:20px 22px;transition:transform .18s,box-shadow .18s,border-color .18s}
+  .bcard:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.09);border-color:var(--orange)}
+  .bcard .bi{font-family:var(--vt);font-size:18px;color:var(--orange)}
+  .bcard .bt{font-family:var(--bc);font-weight:700;text-transform:uppercase;font-size:24px;line-height:1;margin-top:4px}
+  .bcard .bw{font-size:14px;color:var(--ink-dim);margin-top:8px}
+  .bcard .bq{margin-top:12px;border-left:3px solid var(--line);padding:2px 0 2px 12px;font-size:14.5px;font-weight:500;line-height:1.5}
+
+  /* sounds */
+  .sound{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+  .snd{border:1px solid var(--line);border-radius:10px;background:#fff;padding:12px 15px}
+  .snd .sk{font-family:var(--vt);font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--orange)}
+  .snd .sv{font-weight:600;font-size:15px;margin-top:2px}
+  .snd .sw2{font-size:12.5px;color:var(--ink-faint);margin-top:1px}
+
+  /* steps */
+  .steps{margin-top:26px;display:grid;gap:12px;counter-reset:st}
+  .step{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start;border:1px solid var(--line);border-radius:10px;background:#fff;padding:16px 18px}
+  .step .n{counter-increment:st;font-family:var(--vt);font-size:20px;color:#fff;background:var(--orange);width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .step .n::before{content:counter(st)}
+  .step b{font-size:15.5px}
+  .step p{font-size:14px;color:var(--ink-dim);margin-top:2px;max-width:68ch}
+
+  .note{margin-top:24px;border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:8px;background:#fff;padding:14px 17px;max-width:74ch}
+  .note h4{font-family:var(--vt);font-size:17px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px;color:var(--amber-deep)}
+  .note p{font-size:14px;color:var(--ink-dim)}
+  .note b{color:var(--ink)}
+
+  footer{border-top:1px solid var(--line);padding:36px 0 70px}
+  footer .box{border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:8px;background:#fff;padding:16px 19px;max-width:74ch}
+  footer h4{font-family:var(--vt);font-size:17px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;color:var(--orange)}
+  footer p{font-size:14px;color:var(--ink-dim)}
+  footer b{color:var(--ink)}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="mast"><div class="wrap">
+  <div class="kick">Mostly Curious · for the editor · <a href="design.html" style="color:var(--ink-faint);text-decoration:none">the design kit →</a></div>
+  <h1>How we <span class="o">prove</span> we did the work</h1>
+  <p class="dek">14 tricks. Each one makes the viewer feel: "he checked this for real." Each trick comes with the words, a test image, and — for the moving ones — a test video with sound.</p>
+  <div class="ver">2026-08-10 · for video 1 · all images here are AI tests, not final art</div>
+
+  <div class="tv">
+    <div class="ch">CH 00 · THE ONE RULE</div>
+    <p class="big">Show the proof. Then <span class="y">mark it</span> with a hand.</p>
+    <p class="why">Johnny Harris and Vox don't win because of fancy animation. They win because they put the source on screen. The animation just points at it. Our look: paper, ink, black &amp; white. Yellow marker is the only color — and it always means "this line matters."</p>
+  </div>
+</div></header>
+
+<nav class="toc"><div class="wrap">
+  <a href="#proof"><b>CH 01</b>Proof tricks</a>
+  <a href="#signature"><b>CH 02</b>Our own tricks</a>
+  <a href="#behavior"><b>CH 03</b>Honesty tricks</a>
+  <a href="#sound"><b>CH 04</b>Sounds</a>
+  <a href="#order"><b>CH 05</b>Build first</a>
+</div></nav>
+
+<!-- CH 01 · PROOF TRICKS -->
+<section id="proof"><div class="wrap">
+  <div class="band">CH 01</div>
+  <h2>Proof tricks — use in every video</h2>
+  <p class="lede">These run every time a fact shows up. They are cheap and easy to repeat. By video 5, viewers will expect them. That expectation is the brand.</p>
+
+  <div class="device">
+    <div class="head"><span class="chn">01.1</span><span class="name">The Source Card</span><span class="fires">every fact</span></div>
+    <p class="what">Every fact gets a small card: who said it, where, what year. Same corner, same style, every time. The viewer never has to ask "says who?"</p>
+    <div class="media"><span class="tag">test image</span><img src="assets/01-source-card.jpg" alt="A printed study on a desk with a small citation card"></div>
+    <div class="body">
+      <div class="script">
+        <div class="slab">The words</div>
+        <div class="vo">"Meditation doesn't calm your brain down. It wakes a specific part of it up."</div>
+        <div class="os"><b>On screen:</b> card slides in — <em>Lazar et al., Harvard. NeuroReport, 2005.</em></div>
+      </div>
+      <div class="bubble"><div class="bh">for the edit</div>Make one template. Use it forever. Add a paper-slide sound. Boring on purpose — the sameness is the trust.</div>
+    </div>
+  </div>
+
+  <div class="device">
+    <div class="head"><span class="chn">01.2</span><span class="name">Zoom Into The Real Paper</span><span class="fires">the investigation</span></div>
+    <p class="what">Don't make a chart if the real paper exists. Print it. Film it close. Highlight the one line while you read it out loud.</p>
+    <div class="media"><span class="tag">test video · seedance 2.0</span><video controls preload="metadata" poster="assets/02-doc-highlight.jpg" src="assets/vid-02-doc-highlight.mp4"></video></div>
+    <div class="body">
+      <div class="script">
+        <div class="slab">The words · TM video</div>
+        <div class="vo">"In 1977, a court in New Jersey had to answer a weird question: is this meditation course... a religion? Here's the ruling. Read the yellow line with me."</div>
+        <div class="os"><b>On screen:</b> the real court case (<em>Malnak v. Yogi, 1979</em>). Marker moves across the line as he reads it.</div>
+      </div>
+      <div class="bubble"><div class="bh">for the edit</div>Real paper beats a PDF screenshot. Keep hands in the shot — the hand IS the journalism. Marker squeak sound, crisp.</div>
+    </div>
+  </div>
+
+  <div class="device">
+    <div class="head"><span class="chn">01.3</span><span class="name">The Real Screenshot</span><span class="fires">every number</span></div>
+    <p class="what">A number on a nice background is a claim. A screenshot is proof. Show every number where it actually lives.</p>
+    <div class="media"><span class="tag">test image</span><img src="assets/03-real-screenshot.jpg" alt="A laptop showing a YouTube page with the view count circled"></div>
+    <div class="body">
+      <div class="script">
+        <div class="slab">The words</div>
+        <div class="vo">"The best 'what is yoga' video ever made — really good — stopped at 338 thousand views. Here's the page."</div>
+        <div class="os"><b>On screen:</b> the real YouTube page. A rough yellow circle drawn around the view count.</div>
+      </div>
+      <div class="bubble"><div class="bh">for the edit</div>Make the screenshot black &amp; white. The circle is the only color. Record the scrolling too — searching is proof.</div>
+    </div>
+  </div>
+
+  <div class="device">
+    <div class="head"><span class="chn">01.4</span><span class="name">The Table</span><span class="fires">the money trail</span></div>
+    <p class="what">Papers, photos and receipts laid out on the desk. String connects them. Shot from above. Moving papers with your hands IS our data animation.</p>
+    <div class="media"><span class="tag">test video · seedance 2.0</span><video controls preload="metadata" poster="assets/04-the-table.jpg" src="assets/vid-04-the-table.mp4"></video></div>
+    <div class="body">
+      <div class="script">
+        <div class="slab">The words</div>
+        <div class="vo">"So I laid it all out. The fee goes here. This group owns this one. And this address in Iowa keeps showing up."</div>
+        <div class="os"><b>On screen:</b> hands place a photo. String pulls tight between pins.</div>
+      </div>
+      <div class="bubble"><div class="bh">for the edit</div>Lock the camera, so we can add items between cuts. Sounds: paper, pin press, string. The newspaper text in this test image is AI junk — in the real video, every prop is real.</div>
+    </div>
+  </div>
+
+  <div class="device">
+    <div class="head"><span class="chn">01.5</span><span class="name">The Black Bars</span><span class="fires">the secret</span></div>
+    <p class="what">Black bars over the secret. We take them off later — when the video has earned it.</p>
+    <div class="media"><span class="tag">test image</span><img src="assets/05-redaction.jpg" alt="A typed list with black bars, one bar peeling off"></div>
+    <div class="body">
+      <div class="script">
+        <div class="slab">The words · TM video</div>
+        <div class="vo">"They said my mantra was picked just for me. And that I can never say it. I won't. But in 1984, someone published the full list. Here it is — bars on, for now."</div>
+        <div class="os"><b>On screen:</b> the typed list under black bars. At the reveal, one strip of tape peels off on camera.</div>
+      </div>
+      <div class="bubble"><div class="bh">for the edit</div>Peel real tape on camera. No digital wipe. Put the reveal late, so it feels earned.</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- CH 02 · OUR OWN TRICKS -->
+<section id="signature"><div class="wrap">
+  <div class="band">CH 02</div>
+  <h2>Our own tricks — nobody else has these</h2>
+  <p class="lede">Each one turns our big idea into a picture we can repeat. Add them one at a time, so the style grows with the channel.</p>
+
+  <div class="device">
+    <div class="head"><span class="chn">02.1</span><span class="name">The Erase ★</span><span class="fires">once per video</span></div>
+    <p class="what">Our whole argument in one shot. Take the old text. Paint over the sacred parts. What's left is the "productivity hack" they sold back to us. Use it ONCE per video — more kills it.</p>
+    <div class="media"><span class="tag">test video · seedance 2.5</span><video controls preload="metadata" poster="assets/06-extraction.jpg" src="assets/vid-06-extraction.mp4"></video></div>
+    <div class="body">
+      <div class="script">
+        <div class="slab">The words</div>
+        <div class="vo">"Here's the original instruction — all of it. And here's what was left after the productivity industry got done with it."</div>
+        <div class="os"><b>On screen:</b> white paint covers the old verses, slow and calm. Three words stay: <b>FOCUS. OPTIMIZE. PERFORM.</b></div>
+      </div>
+      <div class="bubble"><div class="bh">for the edit</div>No music. Just room sound and the wet pen. The calm is the horror.</div>
+    </div>
+  </div>
+
+  <div class="device">
+    <div class="head"><span class="chn">02.2</span><span class="name">The Three Dots</span><span class="fires">from video 2</span></div>
+    <p class="what">Three small dots in the corner: TEXTS · SCIENCE · MASTERY. One fills up each time we check a source. It teaches our method without saying a word.</p>
+    <div class="media"><span class="tag">test image</span><img src="assets/07-tracker.jpg" alt="A man reading at a desk with three small dots in the corner"></div>
+    <div class="body">
+      <div class="script">
+        <div class="slab">The words</div>
+        <div class="vo">"That's the paper trail. One down, two to go."</div>
+        <div class="os"><b>On screen:</b> the TEXTS dot fills yellow. One soft tick. Nothing else moves.</div>
+      </div>
+      <div class="bubble cut"><div class="bh">wait</div>Don't build this for video 1. Start it in video 2 or 3, once the format is locked. If the format changes, a baked-in tracker hurts us.</div>
+    </div>
+  </div>
+
+  <div class="device">
+    <div class="head"><span class="chn">02.3</span><span class="name">The Money Counter</span><span class="fires">every time he pays</span></div>
+    <p class="what">Days and money on screen, printed like a receipt. It adds up all video, and matches the final receipt card at the end.</p>
+    <div class="media"><span class="tag">test video · seedance 2.0</span><video controls preload="metadata" poster="assets/08-price-counter.jpg" src="assets/vid-08-price-counter.mp4"></video></div>
+    <div class="body">
+      <div class="script">
+        <div class="slab">The words · TM video</div>
+        <div class="vo">"Day 14. Nine hundred and eighty dollars. For a word I'm not allowed to say out loud."</div>
+        <div class="os"><b>On screen:</b> the receipt prints one more line: <b>COURSE FEE .... $980.00</b></div>
+      </div>
+      <div class="bubble"><div class="bh">for the edit</div>Receipt font + printer sound. Same receipt, all season. The counter only moves when real money moved.</div>
+    </div>
+  </div>
+
+  <div class="device">
+    <div class="head"><span class="chn">02.4</span><span class="name">The Ink Chart</span><span class="fires">the science part</span></div>
+    <p class="what">Charts drawn in ink on paper, by hand. Always show the source first — then the chart grows out of it. Never a chart from nowhere.</p>
+    <div class="media"><span class="tag">test video · seedance 2.0</span><video controls preload="metadata" poster="assets/09-ink-chart.jpg" src="assets/vid-09-ink-chart.mp4"></video></div>
+    <div class="body">
+      <div class="script">
+        <div class="slab">The words</div>
+        <div class="vo">"So I tracked it. Every week, same measurement. Here's what actually happened to my focus."</div>
+        <div class="os"><b>On screen:</b> a pen draws the line, week by week. The last point gets the yellow circle.</div>
+      </div>
+      <div class="bubble"><div class="bh">for the edit</div>This is our answer to the glowing neon Vox chart: ink on paper, on the same desk as the documents. Different on purpose.</div>
+    </div>
+  </div>
+
+  <div class="device">
+    <div class="head"><span class="chn">02.5</span><span class="name">The Map + The Timeline</span><span class="fires">places and dates</span></div>
+    <p class="what">One flat paper map. One pin. One hand-drawn line. And a timeline that fills in as we find dates. Both say: this happened in the real world, and he went there.</p>
+    <div class="media"><span class="tag">test image</span><img src="assets/10-map.jpg" alt="A world map with an ink line from India to Iowa"></div>
+    <div class="body">
+      <div class="script">
+        <div class="slab">The words · TM video</div>
+        <div class="vo">"The word I paid for came from a list. The list traces back to an office. The office is in... Iowa."</div>
+        <div class="os"><b>On screen:</b> ink line goes from India to a pin in Iowa. Handwriting next to it: <em>"Fairfield, Iowa?"</em></div>
+      </div>
+      <div class="bubble"><div class="bh">for the edit</div>Never the 3D globe. Paper-unfold sound. The line draws once, then stops.</div>
+    </div>
+  </div>
+
+  <div class="device">
+    <div class="head"><span class="chn">02.6</span><span class="name">The Notification Wall</span><span class="fires">the cold open</span></div>
+    <p class="what">His life buried under its own tracking apps. Big rule: every notification must be REAL — from Saurabh's own phone. Fake ones make us look like every other burnout video.</p>
+    <div class="media"><span class="tag">test video · seedance 2.5</span><video controls preload="metadata" poster="assets/11-ache.jpg" src="assets/vid-11-ache.mp4"></video></div>
+    <div class="body">
+      <div class="script">
+        <div class="slab">The words · cold open</div>
+        <div class="vo">"I tracked my sleep with two devices. I had a 214-day streak. I was doing everything right. So why did I feel like this?"</div>
+        <div class="os"><b>On screen:</b> notifications pile up until they almost bury his face. One stays yellow: <em>"Your streak is safe."</em></div>
+      </div>
+      <div class="bubble"><div class="bh">for the edit</div>Sound builds from one ping to a storm — then hard cut to silence on the title. Protect the yellow card. It's the joke and the knife.</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- CH 03 · HONESTY TRICKS -->
+<section id="behavior"><div class="wrap">
+  <div class="band">CH 03</div>
+  <h2>Honesty tricks — no graphics needed</h2>
+  <p class="lede">Everything above makes proof look good. These four ARE the proof. A video with all the visuals and none of these still feels fake. A video with only these still feels like journalism.</p>
+  <div class="bgrid">
+    <div class="bcard">
+      <div class="bi">03.1</div>
+      <div class="bt">Show the dead end</div>
+      <div class="bw">Show where the search failed. Never cut it. Nobody fakes a dead end — that's why people trust it.</div>
+      <div class="bq">"I looked for one study comparing paid TM against free mantra meditation. It doesn't exist. That gap is part of the answer."</div>
+    </div>
+    <div class="bcard">
+      <div class="bi">03.2</div>
+      <div class="bt">Real names, real faces</div>
+      <div class="bw">Never "experts say." Face + name + place on screen, or the claim doesn't go in the video.</div>
+      <div class="bq">"Dr. — ran this exact study at this university for eleven years. I asked her the question you're thinking right now."</div>
+    </div>
+    <div class="bcard">
+      <div class="bi">03.3</div>
+      <div class="bt">The stack shot</div>
+      <div class="bw">Ten seconds, once per video: the pile of books and papers we actually read. One locked shot.</div>
+      <div class="bq">"Before you trust any of this — here's what this video stands on. Three books, four papers, two interviews, one payment."</div>
+    </div>
+    <div class="bcard">
+      <div class="bi">03.4</div>
+      <div class="bt">Say it when we're wrong</div>
+      <div class="bw">If new evidence breaks an earlier claim, keep BOTH in the cut. Almost nobody on YouTube does this. It becomes ours.</div>
+      <div class="bq">"Ten minutes ago I told you the fee was pure markup. Then I found the training ledger. I was partly wrong — and the truth is stranger."</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- CH 04 · SOUNDS -->
+<section id="sound"><div class="wrap">
+  <div class="band">CH 04</div>
+  <h2>Sounds — half the feeling is audio</h2>
+  <p class="lede">One rule: if something moves on screen, a real thing makes its sound. No digital whooshes. Build these 10 sounds once, reuse forever.</p>
+  <div class="sound">
+    <div class="snd"><div class="sk">paper</div><div class="sv">Paper slide</div><div class="sw2">source cards, the table</div></div>
+    <div class="snd"><div class="sk">marker</div><div class="sv">Marker squeak</div><div class="sw2">highlights</div></div>
+    <div class="snd"><div class="sk">pen</div><div class="sv">Pen scratch</div><div class="sw2">ink charts, notes</div></div>
+    <div class="snd"><div class="sk">book</div><div class="sv">Book thud</div><div class="sw2">texts land on the desk</div></div>
+    <div class="snd"><div class="sk">pin</div><div class="sv">Pin press</div><div class="sw2">the table, the map</div></div>
+    <div class="snd"><div class="sk">string</div><div class="sv">String pull</div><div class="sw2">connections</div></div>
+    <div class="snd"><div class="sk">printer</div><div class="sv">Receipt printer</div><div class="sw2">the money counter</div></div>
+    <div class="snd"><div class="sk">tick</div><div class="sv">One soft tick</div><div class="sw2">the three dots</div></div>
+    <div class="snd"><div class="sk">shutter</div><div class="sv">Camera shutter</div><div class="sw2">evidence captured</div></div>
+    <div class="snd"><div class="sk">tape</div><div class="sv">Tape peel</div><div class="sw2">the black bars reveal</div></div>
+  </div>
+  <div class="note"><h4>The one exception</h4><p>The Notification Wall gets digital pings — because there, the digital noise IS the subject. Everywhere else, the investigation sounds like paper.</p></div>
+</div></section>
+
+<!-- CH 05 · BUILD FIRST -->
+<section id="order"><div class="wrap">
+  <div class="band">CH 05</div>
+  <h2>What to build first — video 1</h2>
+  <p class="lede">Not all 14 at once. This is the order, by value per hour. The rest come one per video.</p>
+  <div class="steps">
+    <div class="step"><span class="n"></span><div><b>The 10 sounds</b><p>Collect them first. They upgrade everything else instantly — even a plain photo zoom.</p></div></div>
+    <div class="step"><span class="n"></span><div><b>Source cards on every fact</b><p>One template. Go through the script and mark every fact — each one gets a card.</p></div></div>
+    <div class="step"><span class="n"></span><div><b>Zoom into the real paper</b><p>Our main "data moment." Print the real documents, film close, highlight on camera.</p></div></div>
+    <div class="step"><span class="n"></span><div><b>Real screenshots for every number</b><p>No bare numbers on pretty backgrounds. Anywhere.</p></div></div>
+    <div class="step"><span class="n"></span><div><b>The Erase — once, at the big-idea moment</b><p>The hero shot. Worth its own shooting session.</p></div></div>
+    <div class="step"><span class="n"></span><div><b>The money counter</b><p>Receipt template + printer sound. Matches the end card.</p></div></div>
+    <div class="step"><span class="n"></span><div><b>Save for video 2+: three dots, map, black bars</b><p>Sketched, not shipped. They land once the format is proven.</p></div></div>
+  </div>
+
+  <div class="note"><h4>About the test images</h4><p>All images and clips here are AI tests, not final art. Some text inside them is junk. In the real video, <b>every paper is real</b>. The moment we fake a prop, the whole system dies.</p></div>
+</div></section>
+
+<footer><div class="wrap">
+  <div class="box">
+    <h4>Want more test shots?</h4>
+    <p>Made on Higgsfield — images on <b>Nano Banana Pro</b> (2K), video on <b>Seedance 2.0</b> (simple moves) and <b>Seedance 2.5</b> (the two big ones). The prompt recipe lives in <b>CONTENT.md</b> next to this file. Reuse the base line — <em>"black-and-white documentary macro, film grain, single lamp, highlighter yellow as the only color"</em> — and swap the subject.</p>
+  </div>
+</div></footer>
+
+</body>
+</html>

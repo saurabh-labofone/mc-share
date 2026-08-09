@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>breaker render</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Space+Grotesk:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root{--amber:#e6c25a;--orange:#d66e3c;--ink:#1a1a1a;--paper:#fbfbfb;--line:#d9d7d1}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{width:1920px;height:1080px;overflow:hidden}
+  .breaker{width:1920px;height:1080px;position:relative;display:flex;align-items:center;justify-content:center;text-align:center}
+  .scan{position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0 4px,rgba(0,0,0,.2) 4px 6px)}
+  .vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.5) 100%)}
+  .inner{position:relative;z-index:2;padding:0 120px}
+  .bch{font-family:'VT323',monospace;font-size:40px;letter-spacing:.12em;text-transform:uppercase}
+  .btitle{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;font-size:150px;line-height:.94;margin-top:18px}
+  .bsub{font-family:'VT323',monospace;font-size:34px;margin-top:22px;letter-spacing:.06em;text-transform:uppercase}
+  .night{background:radial-gradient(ellipse 120% 100% at 50% 40%, #1f1f26 0%, #0b0b0e 80%)}
+  .night .bch{color:var(--amber)} .night .btitle{color:#f2f2f6} .night .btitle em{font-style:normal;color:var(--amber)} .night .bsub{color:#8f8f9c}
+  .sun{background:linear-gradient(165deg,#d66e3c 0%,#bb5626 56%,#a5481e 100%)}
+  .sun .scan{background:repeating-linear-gradient(to bottom,transparent 0 4px,rgba(0,0,0,.12) 4px 6px)}
+  .sun .bch{color:#ffe9d6} .sun .btitle{color:#fff4ec} .sun .bsub{color:#ffd9bd}
+  .paper{background:var(--paper)}
+  .paper .scan{display:none}
+  .paper .bch{color:var(--orange)} .paper .btitle{color:var(--ink)} .paper .btitle em{font-style:normal;color:var(--orange)} .paper .bsub{color:#8b897f}
+</style>
+</head>
+<body>
+<div id="night" class="breaker night" style="display:none"><div class="vig"></div><div class="scan"></div><div class="inner">
+  <div class="bch">CH 03 · 08:12</div><div class="btitle">The money <em>trail</em></div><div class="bsub">Where does $980 actually go?</div>
+</div></div>
+<div id="sun" class="breaker sun" style="display:none"><div class="scan"></div><div class="inner">
+  <div class="bch">CH 04 · THE TURN</div><div class="btitle">I was wrong</div><div class="bsub">And the truth is stranger</div>
+</div></div>
+<div id="paper" class="breaker paper" style="display:none"><div class="scan"></div><div class="inner">
+  <div class="bch">CH 05 · THE LAB</div><div class="btitle">What the <em>brain</em> shows</div><div class="bsub">Three studies. One answer.</div>
+</div></div>
+<script>
+  const which = new URLSearchParams(location.search).get('which') || 'night';
+  document.getElementById(which).style.display = 'flex';
+</script>
+</body>
+</html>
